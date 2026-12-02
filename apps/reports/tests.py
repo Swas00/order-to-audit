@@ -121,6 +121,21 @@ def test_production_report(seeded):
     assert y[3:9] == (D("200"), 188, D("-6.00"), "FLAG", 6, D("12"))
 
 
+def test_production_report_shows_the_local_day_not_the_utc_day(seeded):
+    """A run started at 00:30 India time is still the previous day in UTC: the report must say the local day."""
+    from datetime import datetime, timezone as dt_tz
+
+    from apps.production.models import ProductionRun
+
+    run_full_benchmark()
+    run = ProductionRun.objects.get()
+    run.started_at = datetime(2026, 12, 2, 19, 0, tzinfo=dt_tz.utc)  # = 3 Dec 2026, 00:30 in Asia/Kolkata
+    run.save(update_fields=["started_at"])
+    t = builders.production_report(date(2026, 12, 3), date(2026, 12, 3))
+    assert {r[1] for r in table(t, "consumption").rows} == {date(2026, 12, 3)}
+    assert table(t, "Yield").rows[0][1] == date(2026, 12, 3)
+
+
 def test_collections_and_outstanding(seeded):
     run_full_benchmark()
     t = builders.collections(today().replace(day=1), today())

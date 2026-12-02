@@ -235,6 +235,29 @@ def test_admin_screen_shows_shortage_and_approves_available(client, seeded):
     assert b.status == OrderStatus.APPROVED and b.lines.get().qty == 88
 
 
+def test_refusal_is_shown_as_an_error_not_a_success(client, seeded):
+    with_stock_238()
+    services.approve_order(order_a(), user("admin"))
+    b = services.create_order(user("salesman_b"), cust("Distributor B"), {FG(): 120}, client_uuid=uuid.uuid4())
+    client.login(username="admin", password="demo12345")
+    line = b.lines.get()
+    r = client.post(reverse("order_approve", args=[b.pk]), {f"qty_{line.pk}": "120", f"price_{line.pk}": "50.00"})
+    refused = client.get(r["Location"]).content.decode()
+    assert '<li class="error" role="alert">Only 88 packets' in refused
+    r = client.post(reverse("order_approve", args=[b.pk]), {f"qty_{line.pk}": "120", f"price_{line.pk}": "50.00", "available": "1"})
+    assert '<li class="success">' in client.get(r["Location"]).content.decode()
+
+
+def test_phone_order_list_keeps_status_visible(client, seeded):
+    """The Status column must not be pushed off a phone screen: the date column hides on small screens."""
+    with_stock_238()
+    order_a()
+    client.login(username="salesman_a", password="demo12345")
+    page = client.get(reverse("order_list")).content.decode()
+    assert '<th class="hide-sm">Date</th>' in page and '<td class="hide-sm">' in page
+    assert '<th class="nowrap">Status</th>' in page and ".hide-sm { display:none; }" in page
+
+
 def test_garbage_edit_values_are_handled(client, seeded):
     with_stock_238()
     o = order_a()

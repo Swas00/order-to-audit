@@ -213,13 +213,14 @@ def production_report(d_from, d_to):
     lines, yields = [], []
     for run in runs:
         rep = prod.run_report(run)
+        run_day = timezone.localtime(run.started_at).date()  # local calendar day, not the UTC one
         for l in rep.lines:
             v = l.variance
-            lines.append((run.number, run.started_at.date(), str(run.sku), l.item.name, l.unit, v.planned, v.actual, v.diff,
+            lines.append((run.number, run_day, str(run.sku), l.item.name, l.unit, v.planned, v.actual, v.diff,
                           "" if v.pct is None else v.pct, v.status.upper()))
         if rep.yield_variance:
             y = rep.yield_variance
-            yields.append((run.number, run.started_at.date(), str(run.sku), y.planned, y.actual, y.pct, y.status.upper(),
+            yields.append((run.number, run_day, str(run.sku), y.planned, y.actual, y.pct, y.status.upper(),
                            run.damaged_pouches, rep.wastage_packets, rep.material_cost.quantize(ZERO)))
     tol = "Tolerance: SKU override or company default (3%). FLAG = adverse beyond tolerance; NOTE = favourable beyond tolerance."
     return [Table("Planned vs actual consumption", ["Run", "Date", "Product", "Item", "Unit", "Planned", "Actual", "Difference", "Variance %", "Status"], lines, tol),
