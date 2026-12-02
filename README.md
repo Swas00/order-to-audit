@@ -14,9 +14,6 @@ Built with an AI coding assistant, as section 7 of the problem statement permits
 | Document | What it is |
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | Design note (2 pages): ER diagram, how stock and BOM consumption are computed, costing and valuation |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | Timed script for the 8-minute demo video (section 5 scenario) |
-| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Every requirement and benchmark check, with how it was verified |
-| [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md) | Where things live, how to make likely live changes, and answers to likely questions |
 
 ---
 
@@ -204,7 +201,7 @@ Where the brief was silent I chose, and wrote it down. Invented values are marke
   The pouch is derived: one per good packet plus the damaged ones as wastage. Finished goods are counted in packets; cartons are a consumable.
 - **Variance:** tolerance is 3% globally (per-SKU override possible). A line is flagged only if the variance is adverse and *strictly* greater than the tolerance; favourable variances beyond tolerance are notes.
 - **Planned quantities are snapshotted** when a run starts, so editing a BOM later never rewrites history.
-- A BOM belongs to one SKU (pack size). A second pack size is a new SKU with its own BOM; see the interview guide.
+- A BOM belongs to one SKU (pack size). A second pack size is a new SKU with its own BOM (covered by `apps/production/test_new_pack_size.py`).
 - Opening finished goods are loaded at cost ₹0 *(invented: the brief gives none)* as one batch assumed to expire 60 days after loading *(invented)*.
   New batches get a 90-day shelf life *(invented, per-product setting)*.
 - Reorder levels flour 50 kg, oil 20 L, spice 2 kg, pouches 200, cartons 25 *(invented; chosen so the benchmark trips two visible alerts)*.
@@ -290,7 +287,7 @@ apps/audit/        Audit log
 apps/core/         Exports, PDF tables, service worker, benchmark module, shared tests
 templates/         HTML templates
 locale/ta/         Tamil translation
-docs/              Design note, demo script, traceability, interview guide
+docs/              Design note
 ```
 
 Commit history is mostly one commit per milestone (plus a few follow-up fixes), so it can be read as a story.
