@@ -9,6 +9,8 @@ planned-vs-actual consumption and yield**. That is where most of the design effo
 
 Built with an AI coding assistant, as section 7 of the problem statement permits.
 
+**Demo video (section 5 scenario, mobile and admin views):** https://youtu.be/_xjx5TFTwk8
+
 **Live demo:** https://order-to-audit-207c.onrender.com (Render free plan: the first load after idle takes about a minute, and the demo data resets on every restart). The login page lists the test logins, or see the table below.
 
 | Document | What it is |
